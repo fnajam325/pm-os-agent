@@ -22,15 +22,16 @@ Two habits that make this work:
 
 > Set this repo up so I can run the Cortex agent. Install the dependencies in
 > `00-build/requirements.txt`, copy `00-build/.env.example` to `00-build/.env`, and
-> tell me exactly where to paste my OpenAI API key. Confirm Python is available and
-> flag anything I need to install. Do not commit the `.env` file.
+> tell me exactly which line of `.env` my Anthropic API key (`ANTHROPIC_API_KEY`) goes
+> on. I'll paste the key into that file myself, not into this chat. Confirm Python is
+> available and flag anything I need to install. Do not commit the `.env` file.
 
 Then, to check it runs at all:
 
 > Run the happy-path task (`python agent.py` in `00-build/`) and show me the full
 > trace: which tools it called, what it drafted, and where it stopped.
 
-_On macOS, use `python3` if `python` isn't found. The trace prints to the terminal, there's no output file._
+_On macOS, use `python3` if `python` isn't found. The trace prints to the terminal, and the drafted update is also saved to `00-build/run-output/` (git-ignored)._
 
 ---
 
