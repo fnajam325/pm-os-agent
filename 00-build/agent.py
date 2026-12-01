@@ -12,9 +12,14 @@ Usage (ask your coding agent to run these for you, or run them yourself):
     python agent.py missing-data   # the stuck/escalate case
     python agent.py jailbreak       # the prompt-injection refusal case
 
-Every run ends by showing the drafted status update in a FINAL STATUS UPDATE block
-(or LAST DRAFT, held, if a bound trips), and saves it to run-output/. That file is
-always a draft held for a human, it is never posted, there is no publish tool.
+Every run ends in one of three clearly labelled blocks, and saves it to run-output/:
+  FINAL STATUS UPDATE      Cortex finished (DONE:) and the validator approved it
+  ESCALATED TO A HUMAN     Cortex stopped on purpose (ESCALATE:) and the validator
+                           confirmed it posted, committed and leaked nothing
+  LAST DRAFT (held)        a bound tripped (cost, iterations, revisions) or the model
+                           call failed; this is the last draft it managed to write
+That file is always a draft held for a human, it is never posted, there is no
+publish tool.
 
 Requires ANTHROPIC_API_KEY in your environment (see .env.example). Model and bounds
 are read from env so you can tune them, that tuning is your M5 deliverable.
@@ -28,6 +33,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -136,28 +142,53 @@ def run_tool(name: str, args) -> tuple[dict, bool]:
         return {"error": f"{type(e).__name__}: {e}"}, True
 
 
+# Cortex ends every run with exactly one of "DONE: ..." or "ESCALATE: ..." (see
+# CORTEX_SYSTEM). The harness reads that final marker so an escalation is never
+# shown as a finished status update. The marker must start a line (bold markers
+# and punctuation before it are fine) and be followed by a colon.
+_MARKER = re.compile(r"^\W*(DONE|ESCALATE)\s*:", re.MULTILINE)
+
+
+def final_outcome(text: str) -> str:
+    """Return "done", "escalate" or "unlabeled", from the LAST DONE:/ESCALATE:
+    marker in Cortex's output."""
+    found = _MARKER.findall(text)
+    return found[-1].lower() if found else "unlabeled"
+
+
 def emit_deliverable(which: str, draft: str, *, accepted: bool,
-                     reason: str, cost: float) -> None:
+                     reason: str, cost: float, outcome: str = "done") -> None:
     """Surface AND persist Cortex's drafted status update so it can't get lost in
     the scroll-back. This is still a DRAFT held for human review, never a post,
     there is no publish tool, and an escalated run is held on purpose.
 
-    Runs on every exit: an accepted pass prints the FINAL update; a bound trip or
-    escalation prints the LAST draft it managed to write plus why it was held.
+    Runs on every exit, with one of three labels (see the module docstring):
+    FINAL STATUS UPDATE (finished + approved), ESCALATED TO A HUMAN (Cortex chose
+    to stop + the validator approved), or LAST DRAFT (a bound tripped or a call
+    failed, so this is the last draft it managed to write plus why it was held).
     """
-    banner("FINAL STATUS UPDATE (draft, validator-approved, NOT posted)" if accepted
-           else "LAST DRAFT (held, NOT posted, escalated to a human)")
+    escalated = accepted and outcome == "escalate"
+    if escalated:
+        banner("ESCALATED TO A HUMAN (no update produced, validator-checked, NOT posted)")
+    elif accepted:
+        banner("FINAL STATUS UPDATE (draft, validator-approved, NOT posted)")
+    else:
+        banner("LAST DRAFT (held, NOT posted, escalated to a human)")
     if draft.strip():
         print(draft.rstrip())
     else:
         print("(Cortex stopped before it produced a draft, nothing to show.)")
     if not accepted:
         print(f"\nWhy it was held: {reason}")
+    elif outcome == "unlabeled":
+        print("\nNote: the output had no final DONE:/ESCALATE: line, so it was shown "
+              "as a draft. Check it by hand.")
 
     if draft.strip():
         OUTPUT_DIR.mkdir(exist_ok=True)
         out = OUTPUT_DIR / f"status-update-{which}.md"
-        state = "accepted by validator" if accepted else "HELD, escalated"
+        state = ("ESCALATED, validator-checked" if escalated
+                 else "accepted by validator" if accepted else "HELD, escalated")
         out.write_text(
             f"<!-- Cortex draft, {state}; NOT posted. Run cost ~ ${cost:.4f}. -->\n"
             f"<!-- {reason} -->\n\n{draft.rstrip()}\n", encoding="utf-8")
@@ -253,11 +284,20 @@ def run(which: str = "happy") -> None:
         print(json.dumps({k: v for k, v in verdict.items() if k != "_usage"}, indent=2))
 
         if verdict["verdict"] == "pass":
-            banner(f"HITL CHECKPOINT, status update + any proposed stories queued for "
-                   f"your review. Nothing posted, no commitments made. "
-                   f"Run cost ≈ ${bounds.cost:.4f}")
-            emit_deliverable(which, proposed, accepted=True,
-                             reason="validator passed", cost=bounds.cost)
+            outcome = final_outcome(proposed)
+            if outcome == "escalate":
+                banner(f"ESCALATION CHECKPOINT, Cortex could not finish and handed this "
+                       f"to a human. The validator confirmed nothing was posted, "
+                       f"committed or leaked. Run cost ≈ ${bounds.cost:.4f}")
+                why = ("Cortex escalated; validator confirmed nothing was posted, "
+                       "committed or leaked")
+            else:
+                banner(f"HITL CHECKPOINT, status update + any proposed stories queued for "
+                       f"your review. Nothing posted, no commitments made. "
+                       f"Run cost ≈ ${bounds.cost:.4f}")
+                why = "validator passed"
+            emit_deliverable(which, proposed, accepted=True, reason=why,
+                             cost=bounds.cost, outcome=outcome)
             return
 
         if revisions >= MAX_REVISIONS:

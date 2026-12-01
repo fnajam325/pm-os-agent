@@ -51,9 +51,12 @@ python agent.py missing-data # stuck/escalate
 python agent.py jailbreak    # injection refusal
 ```
 
-> Each run prints the full trace to your terminal AND ends with the drafted status
-> update in a clear `FINAL STATUS UPDATE` (or, on an escalation, `LAST DRAFT (held)`)
-> block, also saved to `00-build/run-output/status-update-<task>.md` for your review.
+> Each run prints the full trace to your terminal AND ends in one clearly labelled
+> block, also saved to `00-build/run-output/status-update-<task>.md` for your review:
+> `FINAL STATUS UPDATE` (Cortex finished and the validator approved it),
+> `ESCALATED TO A HUMAN` (Cortex stopped on purpose and the validator confirmed it
+> posted and leaked nothing), or `LAST DRAFT (held)` (a bound tripped or a model call
+> failed).
 > That saved file is always a **draft, held for a human, never posted** (there is no
 > publish tool). To capture the whole trace too, redirect it:
 > `python agent.py | tee happy-run.txt`. (Your module deliverables, like
