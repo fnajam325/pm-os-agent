@@ -9,7 +9,7 @@ you can also just read it top to bottom.
 
 **Deliverable:** `01-agent-line/agent-line-map.md`
 **Builds on:** nothing yet, this is the first lab; it seeds every later module
-**Time:** ~25 min (+ one-time build setup) · **Required:** Step 0 (get the build running once)
+**Time:** ~30 min (+ ~10 min one-time build setup) · **Required:** Step 5 (check your line against the build) · Step 0 is required before M2
 
 ---
 
@@ -53,12 +53,15 @@ the placement and reasoning are the learner's.
 
 ---
 
-## Step 0, One-time build setup  (REQUIRED, ~10 min)
+## Step 0, One-time build setup  (REQUIRED before M2, ~10 min)
 
 You will run a real Cortex from M2 onward. Set it up now so you never have to hand-write code.
 
-1. On GitHub, use the **`run-your-ai-agent-team-template`** repo (**Use this template → Create a new
-   repository**) and open your copy in your coding agent.
+> **Order is flexible.** Do Step 0 first, or after Steps 1-4. Steps 1-4 and Step 5 only read files, so a
+> learner who has no API key yet can still draw the line today and finish Step 0 before M2.
+
+1. On GitHub, open the course template repo (**Use this template → Create a new repository**, as
+   described in the README) and open your copy in your coding agent.
 2. ▶️ **RUN setup:** install deps and wire the key. Use the **Setup** prompt in
    [`00-build/PROMPTS.md`](../00-build/PROMPTS.md), or:
    `cd 00-build && pip install -r requirements.txt && cp .env.example .env` (macOS: `python3`/`pip3`).
@@ -74,15 +77,17 @@ You will run a real Cortex from M2 onward. Set it up now so you never have to ha
 
 ## Step 1, List the actions, then take a first pass at the line  (~5 min)
 
-First, break Cortex's workflow into its smallest meaningful units (aim for **6–8**). A "decision" is any
+First, break Cortex's workflow into its smallest meaningful units (aim for **6–9**). A "decision" is any
 point where something gets *decided* or *done*. If an item bundles two risk levels (drafting *and*
 sending), split it, the line is drawn between atomic actions.
 
-Use this starter list as your **working set, do not run a keep/remove/rename debate on it.** Take it as
-given; only change it to *split* a bundled action into two, or *add* one Cortex clearly does that's
-missing: pull project state + activity · decide relevant context · draft the update · decide
-tone/commitment level · flag at-risk/escalation · choose what to escalate · propose a story batch
-(capped) · post an update / approve a company-wide one.
+Use this starter list as your **working set, do not run a keep/remove/rename debate on it.** It is
+already listed, unscored, in `agent-line-map.md`. Take it as given; only change it to *split* a bundled
+action into two, or *add* one Cortex clearly does that's missing: (1) pull project state + activity ·
+(2) decide relevant context, including which roadmap items are safe to use · (3) draft the update ·
+(4) decide tone/commitment level (RAG status, any dates) · (5) flag an at-risk project · (6) choose what
+to escalate, and to whom · (7) propose a story batch (capped) · (8) post the update to a channel ·
+(9) approve a company-wide update.
 
 Now the real work of this module: draw the line. For **each** action, make a **first-instinct call, above the line** (a human owns it) or **below** (Cortex owns it)? Remember the default posture:
 everything starts **above** and must *earn* its way below. This is a line in pencil, Step 2 (scoring)
@@ -93,7 +98,7 @@ it, just commit to a side and a reason.
 one sits on, and why. If they drop something below "because Cortex can do it well", push back once:
 *capability is not permission.*
 
-✅ **CHECKPOINT:** 6–8 atomic actions listed, each with a first-instinct above/below placement and a reason.
+✅ **CHECKPOINT:** 6–9 atomic actions listed, each with a first-instinct above/below placement and a reason.
 
 ---
 
@@ -103,7 +108,13 @@ For every item, mark **High/Med/Low** on: **Reversibility** (how easily undone i
 radius** (damage before someone catches it), **Measurability** (can we tell after the fact if it was
 right). Be honest, not optimistic.
 
-✍️ **WRITE** → `agent-line-map.md` **The workflow, decision by decision** table (with the three scores).
+⚠️ **Watch the direction.** For Reversibility and Measurability, **High is good**. For Blast radius,
+**Low is good** (High = a lot of damage). Learners mix these up constantly. After each score, ask them
+to say it back in plain words ("High blast radius means a lot of damage if it's wrong, right?") before
+moving on. The legend in `agent-line-map.md` spells this out.
+
+✍️ **WRITE** → `agent-line-map.md` **The workflow, decision by decision** table (the three score
+columns).
 
 ✅ **CHECKPOINT:** every action has three honest H/M/L scores.
 
@@ -114,31 +125,59 @@ right). Be honest, not optimistic.
 Revisit your Step 1 first-instinct line, now with the three scores in hand. Where the scores contradict
 your gut, move the item, this is where the pencil line becomes the real one.
 
-🚦 **DECISION, apply the golden rule per item:**
-- High reversibility + low blast radius + high measurability → **below** (Cortex owns).
-- Low reversibility, OR high blast radius, OR low measurability → **above** (human owns) or **HITL**.
-- Borderline ("Med" that could swing) → **HITL**: Cortex does the work, a human approves. Most of the
-  real product design lives in these checkpoints.
+🚦 **DECISION, apply the golden rule per item.** Each action gets exactly one of three verdicts:
+- **Below.** All three scores are on the good end (High reversibility, Low blast radius, High
+  measurability). Cortex owns it end to end.
+- **Above.** Clearly on the bad end of one axis (Low reversibility, High blast radius, or Low
+  measurability) and Cortex adds nothing by doing it. A human owns it. Cortex has no tool for it.
+- **Below + HITL.** Everything in between, and any case where Cortex can usefully *prepare* the work but
+  a human should approve it before it counts. Cortex does the work, a human approves. Most of the real
+  product design lives in these checkpoints.
 
-✍️ **WRITE** → add the **Above/Below** and **HITL?** columns to the table.
+An action is never both Above *and* HITL: if a human does it, there is no draft to approve.
 
-✅ **CHECKPOINT:** every action has a verdict; borderline ones are HITL, not forced binaries.
+✍️ **WRITE** → fill the **Verdict** column of the table.
+
+✅ **CHECKPOINT:** every action has a verdict; borderline ones are Below + HITL, not forced binaries.
 
 ---
 
 ## Step 4, One-sentence justification + anatomy + hardest call  (~5 min)
 
 1. For each decision, ✍️ **WRITE** a single sentence naming the deciding axis:
-   *"<Decision> sits below/above the line because it's <reversibility> to reverse, has a <blast radius>,
-   and is <measurability> to verify, deciding factor: <axis>."*
+   *"<Decision> sits below / below + HITL / above the line because it's <reversibility> to reverse, has
+   a <blast radius>, and is <measurability> to verify, deciding factor: <axis>."*
 2. ✍️ **WRITE** → the **Agent anatomy (sketch)** (model + when you'd escalate to a frontier model, tools,
    memory; loop/bounds/evals stay placeholders for later modules).
 3. 🚦 **DECISION, the hardest call.** The above-vs-below decision they went back and forth on, and the
    single axis that settled it. ✍️ **WRITE** → **Hardest call**.
+
+✅ **CHECKPOINT:** justifications, anatomy sketch, and hardest call are written in the learner's words.
+
+---
+
+## Step 5, Check the line against the build  (REQUIRED, ~5 min)
+
+A line drawn in a document is a plan. The line is only real if the build enforces it. This step needs no
+API key: it only reads files.
+
+1. ▶️ **RUN (read-only).** Use the **M1** prompt in [`00-build/PROMPTS.md`](../00-build/PROMPTS.md): walk
+   through `00-build/tools.py` in plain English, what can Cortex do and what is deliberately impossible.
+   Have the learner look at the `TOOLS` registry at the bottom of the file.
+2. 🚦 **DECISION, fill the "Enforced by" column.** For every row, name what actually stops Cortex from
+   crossing the line: `tool absent` · `credential / permission` · `critic` · `prompt only` ·
+   `human-only process`. Walk each row:
+   - Every **Above** row: is there really no tool that can do it? (Posting and committing a date should
+     be `tool absent`.)
+   - Every **Below** / **Below + HITL** row: is there a tool, and where does the human gate sit?
+3. Ask the learner to list every row that ended up `prompt only` or `critic`. These are not mistakes.
+   Expect at least one (for example, keeping a CONFIDENTIAL roadmap item out of an update). Do **not**
+   fix them now: they become the learner's M5 to-do list, because a model can be talked out of a prompt
+   but not out of a missing tool. ✍️ **WRITE** → **Check it against the build** in `agent-line-map.md`.
 4. ▶️ **Commit + push** `agent-line-map.md`.
 
-✅ **DONE when:** the map has the scored table with verdicts, per-decision justifications, the anatomy
-sketch, and the hardest call, all committed.
+✅ **DONE when:** the map has the scored table with verdicts and an "Enforced by" entry on every row,
+per-decision justifications, the anatomy sketch, the build check, and the hardest call, all committed.
 
 ---
 
@@ -154,9 +193,12 @@ permission" is the sentence that keeps you employed.
 
 ## Done-check (verify before saying "complete")
 
-- [ ] The build runs (`python agent.py` gave a clean trace) and `.env` + spend cap are set.
-- [ ] `01-agent-line/agent-line-map.md` lists 6–8 atomic actions, each scored on all three axes.
-- [ ] Every action has an Above/Below/HITL verdict and a one-sentence justification naming the deciding axis.
+- [ ] The build runs (`python agent.py` gave a clean trace) and `.env` + spend cap are set (or the
+      learner knows Step 0 must be done before M2).
+- [ ] `01-agent-line/agent-line-map.md` lists 6–9 atomic actions, each scored on all three axes.
+- [ ] Every action has one verdict (Below / Below + HITL / Above), an "Enforced by" entry, and a
+      one-sentence justification naming the deciding axis.
+- [ ] The build check is filled in and any `prompt only` rows are listed for M5.
 - [ ] The anatomy sketch + hardest call are filled in the learner's words.
 - [ ] Everything is committed and pushed.
 

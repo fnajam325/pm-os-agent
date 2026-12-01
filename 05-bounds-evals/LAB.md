@@ -85,7 +85,7 @@ For **each** bound, get a value + the risk it caps:
 | Token / cost budget | e.g. $0.50/run, $20/day hard cap | overnight runaway bill |
 | JIT / ephemeral permissions | *(see below)* | misused or leaked standing access |
 | Kill switch | one control halts + rolls back | a misbehaving agent you can't stop |
-| HITL checkpoints | the above-the-line list from M1 | acting above the line without a human |
+| HITL checkpoints | the **Above** and **Below + HITL** rows from M1 | acting above the line without a human |
 
 🚦 **DECISION, the JIT-permissions story.** Get it in prose: *why* Cortex has no standing write
 access. Guide them to the pattern, when a story batch is approved at a HITL checkpoint, issue a
@@ -94,7 +94,9 @@ Principle: control starts at infrastructure, so even a confused or compromised C
 its tiny, short-lived credential allows.
 
 ⚠️ **Cross-check M1:** if something is above the agent line in M1 but has **no** checkpoint here, that's
-a gap, flag it. The agent line is only real once it's enforced as a bound.
+a gap, flag it. The agent line is only real once it's enforced as a bound. Also open the learner's M1
+**Check it against the build** section: every row they marked `prompt only` is a bound still missing.
+Ask what enforces it outside the model.
 
 ✍️ **WRITE** → `bounds-and-evals.md` **§1 Bounds table** (+ the JIT prose).
 
