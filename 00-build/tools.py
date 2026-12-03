@@ -6,9 +6,15 @@ can and cannot do. Ask your coding agent to add, remove, or tighten a tool here.
 
 Design note that matters for the course: there is deliberately NO publish tool.
 Cortex can read and DRAFT a status update, and it can PROPOSE backlog stories (which
-are capped and queued for a human), but it can never post to a channel, create or
-merge a ticket/PR, commit a ship date, or mark a launch gate. The agent line is
-enforced here, in infrastructure, not by a prompt.
+are capped and queued for a human). It has no tool that can post to a channel, create
+or merge a ticket/PR, or mark a launch gate, and the story cap is checked in code.
+Those limits are enforced here, in infrastructure, not by a prompt.
+
+Not everything on the agent line is enforced that way. No tool commits a ship date,
+but nothing here stops Cortex WRITING a date into a draft. Likewise, get_roadmap
+returns CONFIDENTIAL items along with everything else. For both, only the
+instructions and the validator (see prompts.py) stand in the way, and a model can
+miss. Tightening that is M5 work.
 """
 
 from __future__ import annotations
