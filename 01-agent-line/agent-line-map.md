@@ -58,8 +58,8 @@ You may split a row into two (for example drafting and sending) or add one Corte
 
 ## The golden rule, applied
 
-_One sentence per decision, naming the deciding axis:_
-_"`<Decision>` sits `<below / below + HITL / above>` the line because it is `<reversibility>` to reverse, has a `<blast radius>`, and is `<measurability>` to verify. Deciding factor: `<axis>`."_
+_One plain sentence per decision, written when you give the verdict:_
+_"I picked `<Below / Below + HITL / Above>` for `<decision>` because if it goes wrong, `<what happens>`."_
 
 ## Check it against the build
 
@@ -67,7 +67,8 @@ _Open `00-build/tools.py` and read the `TOOLS` registry. For each row:_
 
 - _Every **Above** row: is there really no tool that can do it?_
 - _Every **Below** or **Below + HITL** row: is there a tool, and where does the human gate sit?_
-- _Which rows are `prompt only`? List them. These are your M5 to-do list._
+- _Which rows are `prompt only` or `critic`? List them. These are your M5 to-do list._
+- _After the Orbit demo: how would you stop the embargoed item from reaching an update?_
 
 ## Hardest call
 

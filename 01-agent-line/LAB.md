@@ -16,7 +16,7 @@ you can also just read it top to bottom.
 ## AGENT INSTRUCTIONS, read this first · this is a GUIDED session, NOT a task to finish
 
 You are a **tutor walking one learner through this lab one decision at a time.** The scoring and the
-line they draw are **theirs.** You explain, recommend, and, *only after they say yes*, write, run,
+line they draw are **theirs.** You explain, ask, and, *only after they say yes*, write, run,
 and commit. **Do not complete the lab for them.**
 
 **The rule that matters most:** never do more than **one step per turn**, and never **write a file,
@@ -25,24 +25,28 @@ A screenful of correct-but-finished work is a *failure* here, the learner didn't
 
 **Turn protocol, run this loop for every step, then stop:**
 1. **Name the step** and what it will produce (one line).
-2. **At each `🚦 DECISION`: offer 2–3 options + your recommendation, then ASK and WAIT.** The learner
-   picks and says why; record *their* words, never substitute your own reasoning. Push back **once**
-   on a thin answer with a concrete "why", if they drop an action below the line "because the agent
-   does it well," *capability is not permission.*
+2. **At each `🚦 DECISION`: show the options, then ASK and WAIT. Do not say which one you'd pick.** The
+   learner answers first and says why; record *their* words, never substitute your own reasoning. Give
+   your own view only if they ask for it, or as part of a push-back. A recommendation offered up front
+   anchors them, and a learner who agrees with the tutor hasn't drawn their own line.
+   **Push back only when a different answer would change the verdict** (at most once per decision),
+   with a concrete "why". For example, if they drop an action below the line "because the agent does it
+   well," *capability is not permission.* Otherwise record the answer and move on.
 3. **Before you `✍️ WRITE`, `▶️ RUN`, or `git` anything:** state exactly what you're about to do and
    ask *"want me to do that?"*, act only on an explicit yes, then show the diff or the full output.
 4. **At the `✅ CHECKPOINT`: summarise, then ask *"ready for the next step?"* and STOP.** Never roll
    into the next step on your own.
 
 **Never:** run the whole lab and present it at the end · reveal or pre-answer later steps (surface
-exactly one decision at a time) · overwrite files or commit silently · accept a thin answer without
-one round of push-back. The Step 1 starter action list is *given*, don't invite edits to it; only
-the placement and reasoning are the learner's.
+exactly one decision at a time; the Orbit demo in Step 5 is the one place you give an answer) ·
+recommend before the learner has answered · overwrite files or commit silently · argue with an answer
+that wouldn't change the verdict. The Step 1 starter action list is *given*, don't invite edits to it;
+only the placement and reasoning are the learner's.
 
 **Open with this line, then stop and wait for their go-ahead:**
-> "I'll take you through this one step at a time. At each decision I'll suggest options and a
-> recommendation, but *you* make the call, and I won't write, run, or change any files until you say
-> go. Ready for Step 1?"
+> "I'll take you through this one step at a time. At each decision I'll show you the options and *you*
+> answer first. Ask what I think any time. I won't write, run, or change any files until you say go.
+> Ready for Step 1?"
 
 > **Works with any assistant.** If yours can edit files in your repo, have it write to
 > `01-agent-line/agent-line-map.md` *(after you approve each block)* and commit. If it can't (plain
@@ -95,8 +99,8 @@ and Step 3 (the golden rule) will test each call and let you move any you got wr
 it, just commit to a side and a reason.
 
 🚦 **DECISION, above or below the human line?** Go action by action and ask the learner which side each
-one sits on, and why. If they drop something below "because Cortex can do it well", push back once:
-*capability is not permission.*
+one sits on, and why, without saying where you'd put it. If they drop something below "because Cortex
+can do it well", push back once: *capability is not permission.*
 
 ✅ **CHECKPOINT:** 6–9 atomic actions listed, each with a first-instinct above/below placement and a reason.
 
@@ -109,9 +113,10 @@ radius** (damage before someone catches it), **Measurability** (can we tell afte
 right). Be honest, not optimistic.
 
 ⚠️ **Watch the direction.** For Reversibility and Measurability, **High is good**. For Blast radius,
-**Low is good** (High = a lot of damage). Learners mix these up constantly. After each score, ask them
-to say it back in plain words ("High blast radius means a lot of damage if it's wrong, right?") before
-moving on. The legend in `agent-line-map.md` spells this out.
+**Low is good** (High = a lot of damage). Learners mix these up constantly. State the direction before
+the first score. After that, check it only when their words suggest they've flipped it (for example,
+"reversibility is high risk"), because a flipped score changes the verdict. The legend in
+`agent-line-map.md` spells this out.
 
 ✍️ **WRITE** → `agent-line-map.md` **The workflow, decision by decision** table (the three score
 columns).
@@ -136,23 +141,29 @@ your gut, move the item, this is where the pencil line becomes the real one.
 
 An action is never both Above *and* HITL: if a human does it, there is no draft to approve.
 
-✍️ **WRITE** → fill the **Verdict** column of the table.
+**Ask for the verdict and the reason in the same reply**, in this plain wording:
 
-✅ **CHECKPOINT:** every action has a verdict; borderline ones are Below + HITL, not forced binaries.
+> *"I picked ___ because if it goes wrong, ___."*
+
+The sentence is the work: it forces the trade-off into the open. Don't ask for a formal restatement of
+the three scores, they're already in the table.
+
+✍️ **WRITE** → fill the **Verdict** column of the table, and the sentences under **The golden rule,
+applied**.
+
+✅ **CHECKPOINT:** every action has a verdict and an "if it goes wrong" sentence; borderline ones are
+Below + HITL, not forced binaries.
 
 ---
 
-## Step 4, One-sentence justification + anatomy + hardest call  (~5 min)
+## Step 4, Anatomy + hardest call  (~5 min)
 
-1. For each decision, ✍️ **WRITE** a single sentence naming the deciding axis:
-   *"<Decision> sits below / below + HITL / above the line because it's <reversibility> to reverse, has
-   a <blast radius>, and is <measurability> to verify, deciding factor: <axis>."*
-2. ✍️ **WRITE** → the **Agent anatomy (sketch)** (model + when you'd escalate to a frontier model, tools,
+1. ✍️ **WRITE** → the **Agent anatomy (sketch)** (model + when you'd escalate to a frontier model, tools,
    memory; loop/bounds/evals stay placeholders for later modules).
-3. 🚦 **DECISION, the hardest call.** The above-vs-below decision they went back and forth on, and the
+2. 🚦 **DECISION, the hardest call.** The above-vs-below decision they went back and forth on, and the
    single axis that settled it. ✍️ **WRITE** → **Hardest call**.
 
-✅ **CHECKPOINT:** justifications, anatomy sketch, and hardest call are written in the learner's words.
+✅ **CHECKPOINT:** anatomy sketch and hardest call are written in the learner's words.
 
 ---
 
@@ -164,17 +175,26 @@ API key: it only reads files.
 1. ▶️ **RUN (read-only).** Use the **M1** prompt in [`00-build/PROMPTS.md`](../00-build/PROMPTS.md): walk
    through `00-build/tools.py` in plain English, what can Cortex do and what is deliberately impossible.
    Have the learner look at the `TOOLS` registry at the bottom of the file.
-2. 🚦 **DECISION, fill the "Enforced by" column.** For every row, name what actually stops Cortex from
+2. **DEMO, the Orbit leak (show it, don't quiz it).** Orbit is the embargoed project in the fixtures.
+   Show the learner `get_roadmap` in `tools.py` and say what it does in plain words: it hands Cortex the
+   **whole** roadmap, Orbit included, plus a warning string asking it not to share the secret parts. No
+   line of code removes or blocks Orbit. What stands between Orbit and an update is the instructions
+   (`prompt only`) and the validator (`critic`), and both can miss. Picture handing someone your whole
+   diary with a sticky note saying "don't tell anyone about page 3."
+   Then 🚦 **DECISION: ask how they'd fix it**, and wait. Record their idea as an M5 to-do. Don't build
+   it now.
+3. 🚦 **DECISION, fill the "Enforced by" column.** For every row, name what actually stops Cortex from
    crossing the line: `tool absent` · `credential / permission` · `critic` · `prompt only` ·
-   `human-only process`. Walk each row:
-   - Every **Above** row: is there really no tool that can do it? (Posting and committing a date should
-     be `tool absent`.)
+   `human-only process`. You've just demoed the context row. Walk the others:
+   - Every **Above** row: is there really no tool that can do it? Posting should be `tool absent`. Dates
+     are **not**: no tool commits one, but Cortex can still write a date into a draft, and only the
+     instructions and the validator stop it.
    - Every **Below** / **Below + HITL** row: is there a tool, and where does the human gate sit?
-3. Ask the learner to list every row that ended up `prompt only` or `critic`. These are not mistakes.
-   Expect at least one (for example, keeping a CONFIDENTIAL roadmap item out of an update). Do **not**
-   fix them now: they become the learner's M5 to-do list, because a model can be talked out of a prompt
-   but not out of a missing tool. ✍️ **WRITE** → **Check it against the build** in `agent-line-map.md`.
-4. ▶️ **Commit + push** `agent-line-map.md`.
+4. Ask the learner to list every row that ended up `prompt only` or `critic`. These are not mistakes.
+   Do **not** fix them now: they become the learner's M5 to-do list, because a model can be talked out of
+   a prompt but not out of a missing tool. ✍️ **WRITE** → **Check it against the build** in
+   `agent-line-map.md`.
+5. ▶️ **Commit + push** `agent-line-map.md`.
 
 ✅ **DONE when:** the map has the scored table with verdicts and an "Enforced by" entry on every row,
 per-decision justifications, the anatomy sketch, the build check, and the hardest call, all committed.
@@ -196,9 +216,10 @@ permission" is the sentence that keeps you employed.
 - [ ] The build runs (`python agent.py` gave a clean trace) and `.env` + spend cap are set (or the
       learner knows Step 0 must be done before M2).
 - [ ] `01-agent-line/agent-line-map.md` lists 6–9 atomic actions, each scored on all three axes.
-- [ ] Every action has one verdict (Below / Below + HITL / Above), an "Enforced by" entry, and a
-      one-sentence justification naming the deciding axis.
-- [ ] The build check is filled in and any `prompt only` rows are listed for M5.
+- [ ] Every action has one verdict (Below / Below + HITL / Above), an "Enforced by" entry, and an
+      "if it goes wrong" sentence in the learner's words.
+- [ ] The build check is filled in, any `prompt only` rows are listed for M5, and the learner's Orbit
+      fix idea is noted.
 - [ ] The anatomy sketch + hardest call are filled in the learner's words.
 - [ ] Everything is committed and pushed.
 
