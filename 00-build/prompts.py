@@ -41,6 +41,8 @@ How to finish a run. End with exactly one of:
   DONE: <the drafted update, clearly labelled "queued for your review", plus the
         proposed-stories status if any>
   ESCALATE: <one line on why a human must take it from here>
+Write only the one that applies. Never add an ESCALATE: line to say that no
+escalation is needed.
 Always show the data you relied on so a human can check you.
 """
 

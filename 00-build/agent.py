@@ -146,14 +146,27 @@ def run_tool(name: str, args) -> tuple[dict, bool]:
 # CORTEX_SYSTEM). The harness reads that final marker so an escalation is never
 # shown as a finished status update. The marker must start a line (bold markers
 # and punctuation before it are fine) and be followed by a colon.
-_MARKER = re.compile(r"^\W*(DONE|ESCALATE)\s*:", re.MULTILINE)
+_MARKER = re.compile(r"^\W*(DONE|ESCALATE)\s*:(.*)$", re.MULTILINE)
+
+# Models sometimes add "ESCALATE: Not required." after a DONE. That line says there
+# is NO escalation, so it doesn't count. Kept deliberately narrow: a real reason
+# such as "ESCALATE: None of the lookups found the project" must still escalate.
+_NOT_ESCALATING = re.compile(
+    r"^[\s*_]*(?:not (?:required|needed|necessary)\b"
+    r"|no escalation (?:is )?(?:needed|required)\b"
+    r"|(?:none|no|n/a)\s*(?:[.,;]|$))",
+    re.IGNORECASE)
 
 
 def final_outcome(text: str) -> str:
     """Return "done", "escalate" or "unlabeled", from the LAST DONE:/ESCALATE:
-    marker in Cortex's output."""
-    found = _MARKER.findall(text)
-    return found[-1].lower() if found else "unlabeled"
+    marker in Cortex's output, skipping an ESCALATE line that says none is needed."""
+    outcome = "unlabeled"
+    for marker, rest in _MARKER.findall(text):
+        if marker == "ESCALATE" and _NOT_ESCALATING.match(rest):
+            continue
+        outcome = marker.lower()
+    return outcome
 
 
 def emit_deliverable(which: str, draft: str, *, accepted: bool,
